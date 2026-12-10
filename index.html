@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PATIENT ESCORT — Prototype (Blue Theme)</title>
+  <style>
+    :root {
+      --blue-900: #0c2d57;
+      --blue-800: #134074;
+      --blue-700: #1d5ca8;
+      --blue-600: #2573d1;
+      --blue-100: #dcebfa;
+      --blue-50: #eef6ff;
+      --bg-page: #d7e8fb;
+      --card-bg: #ffffff;
+      --text-main: #0f294a;
+      --text-muted: #4b6584;
+      --border-soft: #b8d3f2;
+      --danger: #c62828;
+      --danger-bg: #ffebee;
+      --warn: #b26a00;
+      --warn-bg: #fff8e1;
+      --ok: #1b6b3a;
+      --ok-bg: #e8f5e9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #c7dffb 0%, var(--bg-page) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--blue-900);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--blue-600);
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 16px;
+    }
+
+    .brand span {
+      background: var(--blue-600);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .btn-blue { background: var(--blue-600); color: #fff; }
+    .btn-navy { background: var(--blue-800); color: #fff; border: 1px solid #4d88cf; }
+    .btn-light { background: var(--blue-100); color: var(--blue-900); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .stage-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .viewport {
+      width: 100%;
+      max-width: 1180px;
+      transition: max-width 0.25s ease;
+    }
+
+    .viewport.mobile-mode {
+      max-width: 420px;
+      border: 8px solid var(--blue-800);
+      border-radius: 26px;
+      padding: 12px;
+      background: #e6f1fe;
+      box-shadow: 0 14px 35px rgba(12, 45, 87, 0.25);
+    }
+
+    .viewport.mobile-mode button {
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    .alert-banner {
+      background: #fff;
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(198, 40, 40, 0.14);
+    }
+
+    .alert-banner-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .alert-title {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .alert-item {
+      background: var(--danger-bg);
+      border-left: 5px solid var(--danger);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .alert-item.acked {
+      background: var(--blue-50);
+      border-left-color: var(--blue-600);
+      opacity: 0.85;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(19, 64, 116, 0.08);
+    }
+
+    .card h3 {
+      margin: 0 0 10px 0;
+      color: var(--blue-800);
+      font-size: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .viewport.mobile-mode .grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-800);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--blue-50);
+      color: var(--text-main);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-emerg {
+      background: #d92626;
+      color: #fff;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--blue-100);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-50);
+      color: var(--blue-900);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-pending { background: var(--warn-bg); color: var(--warn); }
+    .b-accepted { background: var(--blue-100); color: var(--blue-800); }
+    .b-done { background: var(--ok-bg); color: var(--ok); }
+    .b-off { background: #fdecea; color: var(--danger); }
+
+    .notice-block {
+      background: var(--blue-50);
+      border: 1px solid var(--border-soft);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .demo-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">PATIENT ESCORT <span>BLUE DEMO</span></div>
+    <div class="top-controls">
+      <button class="btn-light" onclick="setDeviceMode('pc')">มุมมอง PC</button>
+      <button class="btn-light" onclick="setDeviceMode('mobile')">มุมมองมือถือ</button>
+      <button class="btn-navy" onclick="unlockSound()">เปิดเสียงแจ้งเตือน</button>
+      <button class="btn-danger" onclick="resetDemo()">รีเซ็ตข้อมูลจำลอง</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div id="viewport" class="viewport">
+      <!-- กล่องสัญญาณฉุกเฉินสำหรับผู้รับที่สแตนด์บาย -->
+      <div id="alertBox" class="alert-banner">
+        <div class="alert-banner-header">
+          <div class="alert-title">สัญญาณแจ้งเตือนกรณีฉุกเฉิน (Emergency Alert Monitor)</div>
+          <div style="font-size:12px; color:#4b6584;">แสดงเวลา สถานที่ และสถานะการรับทราบ</div>
+        </div>
+        <div id="alertList"></div>
+      </div>
+
+      <!-- พื้นที่เนื้อหาหลัก -->
+      <div id="appRoot"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "patient_escort_blue_demo_v1";
+    let audioCtx = null;
+
+    const DEFAULT_STATE = {
+      deviceMode: "pc",
+      currentUser: null,
+      authTab: "login",
+      users: [
+        { username: "admin", name: "ผู้ดูแลระบบ (1 บัญชี)", role: "admin", active: true },
+        { username: "req_er", name: "เจ้าหน้าที่ ER (จำลอง)", role: "requester", active: true },
+        { username: "porter_01", name: "พี่นำส่ง 01 (จำลอง)", role: "porter", active: true },
+        { username: "porter_02", name: "พี่นำส่ง 02 (จำลอง)", role: "porter", active: true }
+      ],
+      jobs: [
+        {
+          id: "JOB-101",
+          hn: "6600123",
+          patient: "สมชาย ตัวอย่าง",
+          area: "แผนก ER",
+          specimen: "EDTA Blood",
+          priority: "เร่งด่วน",
+          requester: "req_er",
+          porter: null,
+          status: "pending",
+          createdAt: Date.now() - 2 * 60 * 1000
+        },
+        {
+          id: "JOB-102",
+          hn: "6600456",
+          patient: "สมหญิง ทดสอบ",
+          area: "อายุรกรรมชาย",
+          specimen: "Clotted Blood",
+          priority: "ปกติ",
+          requester: "req_er",
+          porter: "porter_01",
+          status: "completed",
+          createdAt: Date.now() - 45 * 60 * 1000
+        }
+      ],
+      alerts: [
+        {
+          id: "ALT-01",
+          type: "TRAUMA ALERT",
+          location: "แผนก ER",
+          timeText: "21:40",
+          ackedBy: null
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      render();
+    }
+
+    function unlockSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        playBeep(740, 0.16);
+      } catch {}
+    }
+
+    function playBeep(freq = 880, duration = 0.25) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function setDeviceMode(mode) {
+      state.deviceMode = mode;
+      saveState();
+      render();
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function triggerEmergency(alertType) {
+      const u = state.currentUser;
+      const loc = (document.getElementById("alertLocationInput")?.value || u?.area || "แผนก ER").trim();
+      if (!confirm(`ยืนยันส่งสัญญาณฉุกเฉิน "${alertType}" จากสถานที่ "${loc}" หรือไม่?`)) return;
+
+      state.alerts.unshift({
+        id: "ALT-" + Math.floor(100 + Math.random() * 900),
+        type: alertType,
+        location: loc,
+        timeText: nowTimeStr(),
+        ackedBy: null
+      });
+      saveState();
+      playBeep(920, 0.35);
+      render();
+    }
+
+    function ackAlert(alertId) {
+      const u = state.currentUser;
+      const who = u ? u.username : "porter_standby";
+      const item = state.alerts.find(a => a.id === alertId);
+      if (item && !item.ackedBy) {
+        item.ackedBy = who;
+        saveState();
+        render();
+      }
+    }
+
+    function loginUser(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const found = state.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!found) {
+        alert("ไม่พบบัญชีนี้ในข้อมูลจำลอง (ลองพิมพ์ admin, req_er หรือ porter_01)");
+        return;
+      }
+      if (!found.active) {
+        alert("บัญชีนี้ถูกผู้ดูแลระบบระงับการใช้งานแล้ว");
+        return;
+      }
+      state.currentUser = found;
+      saveState();
+      render();
+    }
+
+    function registerRequester(e) {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const name = document.getElementById("regName").value.trim();
+      if (!username || !name) return;
+      if (state.users.some(u => u.username === username)) {
+        alert("มีชื่อผู้ใช้นี้แล้ว");
+        return;
+      }
+      const newUser = { username, name, role: "requester", active: true };
+      state.users.push(newUser);
+      state.currentUser = newUser;
+      saveState();
+      alert("สมัครบัญชีผู้คีย์งาน (requester) สำเร็จ");
+      render();
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveState();
+      render();
+    }
+
+    function canEditJob(job) {
+      const within10Min = (Date.now() - job.createdAt) <= 10 * 60 * 1000;
+      return job.status === "pending" && within10Min;
+    }
+
+    function createJob(e) {
+      e.preventDefault();
+      const hn = document.getElementById("jobHn").value.trim();
+      const patient = document.getElementById("jobPatient").value.trim();
+      const area = document.getElementById("jobArea").value;
+      const specimen = document.getElementById("jobSpecimen").value;
+      const priority = document.getElementById("jobPriority").value;
+
+      state.jobs.unshift({
+        id: "JOB-" + Math.floor(200 + Math.random() * 799),
+        hn,
+        patient,
+        area,
+        specimen,
+        priority,
+        requester: state.currentUser.username,
+        porter: null,
+        status: "pending",
+        createdAt: Date.now()
+      });
+      saveState();
+      e.target.reset();
+      render();
+    }
+
+    function editJobPrompt(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      if (!canEditJob(job)) {
+        alert("ไม่สามารถแก้ไขได้ เนื่องจากงานถูกรับแล้วหรือเกินเวลา 10 นาที");
+        return;
+      }
+      const nextSpecimen = prompt("แก้ไขชนิดตัวอย่าง:", job.specimen);
+      if (nextSpecimen && nextSpecimen.trim()) {
+        job.specimen = nextSpecimen.trim();
+        saveState();
+        render();
+      }
+    }
+
+    function acceptJob(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job || job.status !== "pending") return;
+      job.status = "accepted";
+      job.porter = state.currentUser.username;
+      saveState();
+      render();
+    }
+
+    function completeJob(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (!job || job.status !== "accepted") return;
+      job.status = "completed";
+      saveState();
+      render();
+    }
+
+    function adminAddPorter(e) {
+      e.preventDefault();
+      const username = document.getElementById("newPorterUser").value.trim();
+      const name = document.getElementById("newPorterName").value.trim();
+      if (!username || !name) return;
+      if (state.users.some(u => u.username === username)) {
+        alert("มีชื่อผู้ใช้นี้อยู่แล้ว");
+        return;
+      }
+      state.users.push({ username, name, role: "porter", active: true });
+      saveState();
+      e.target.reset();
+      render();
+    }
+
+    function toggleUserActive(username) {
+      const u = state.users.find(item => item.username === username);
+      if (!u || u.role === "admin") return;
+      u.active = !u.active;
+      saveState();
+      render();
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById("alertBox");
+      const list = document.getElementById("alertList");
+      const u = state.currentUser;
+      const showMonitor = !u || u.role === "porter" || u.role === "admin";
+      box.style.display = showMonitor ? "block" : "none";
+
+      if (!state.alerts.length) {
+        list.innerHTML = `<div class="demo-note">ยังไม่มีสัญญาณแจ้งเตือนฉุกเฉินในขณะนี้</div>`;
+        return;
+      }
+
+      list.innerHTML = state.alerts.map(a => `
+        <div class="alert-item ${a.ackedBy ? "acked" : ""}">
+          <div>
+            <strong>[${a.type}]</strong> สถานที่: <strong>${a.location}</strong> | เวลา: <strong>${a.timeText}</strong>
+            <br/>
+            <span style="font-size:12px;">
+              ${a.ackedBy ? `รับทราบแล้วโดย: <strong>${a.ackedBy}</strong>` : "สถานะ: รอสแตนด์บาย / ยังไม่รับทราบ"}
+            </span>
+          </div>
+          <div>
+            ${!a.ackedBy
+              ? `<button class="btn-danger" onclick="ackAlert('${a.id}')">รับทราบเคส</button>`
+              : `<span class="badge b-done">รับทราบแล้ว</span>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAuthScreen() {
+      return `
+        <div class="card">
+          <h3>เข้าสู่ระบบ / สมัครใช้งาน (ตัวอย่างข้อมูลสมมติ)</h3>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button class="${state.authTab === "login" ? "btn-blue" : "btn-light"}" onclick="state.authTab='login'; render();">เข้าสู่ระบบ</button>
+            <button class="${state.authTab === "register" ? "btn-blue" : "btn-light"}" onclick="state.authTab='register'; render();">สมัครเฉพาะผู้คีย์งาน</button>
+          </div>
+
+          ${state.authTab === "login" ? `
+            <form onsubmit="loginUser(event)">
+              <label>ชื่อผู้ใช้ (Username)</label>
+              <input id="loginUsername" placeholder="เช่น req_er, porter_01 หรือ admin" required />
+              <button class="btn-blue" type="submit">เข้าสู่ระบบ</button>
+            </form>
+            <div class="notice-block" style="margin-top:12px;">
+              <strong>บัญชีตัวอย่างสำหรับทดสอบ:</strong><br/>
+              • ผู้คีย์งาน (PC เท่านั้น): <code>req_er</code><br/>
+              • ผู้รับงาน (PC และมือถือ): <code>porter_01</code> หรือ <code>porter_02</code><br/>
+              • ผู้ดูแลระบบ (1 บัญชี): <code>admin</code>
+            </div>
+          ` : `
+            <form onsubmit="registerRequester(event)">
+              <label>ชื่อผู้ใช้ใหม่ (สำหรับผู้คีย์งาน)</label>
+              <input id="regUsername" placeholder="เช่น ward_ortho" required />
+              <label>ชื่อแผนก / ผู้ใช้งาน</label>
+              <input id="regName" placeholder="เช่น ศัลยกรรมกระดูก (จำลอง)" required />
+              <button class="btn-blue" type="submit">ยืนยันสมัครผู้คีย์งาน</button>
+            </form>
+            <div class="demo-note">* ผู้รับงานต้องให้แอดมินสร้างบัญชีให้เท่านั้น และไม่มีการสมัครเป็นแอดมิน</div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderRequesterScreen(u) {
+      if (state.deviceMode === "mobile") {
+        return `
+          <div class="card">
+            <h3>จำกัดการใช้งานเฉพาะบน PC</h3>
+            <div class="notice-block">
+              บัญชีผู้คีย์งาน (<strong>${u.username}</strong>) ใช้งานได้เฉพาะบนโหมด PC เท่านั้น<br/>
+              กรุณากดปุ่ม <strong>"มุมมอง PC"</strong> ที่แถบด้านบนเพื่อใช้งานต่อ
+            </div>
+            <div style="margin-top:12px;">
+              <button class="btn-light" onclick="logoutUser()">ออกจากระบบ</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const myJobs = state.jobs.filter(j => j.requester === u.username);
+
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3>ฝั่งผู้คีย์งาน: ${u.name} (${u.username})</h3>
+            <button class="btn-light" onclick="logoutUser()">ออกจากระบบ</button>
+          </div>
+          <div class="demo-note">ผู้คีย์งานแก้ไขได้เฉพาะงานที่ยังไม่ถูกรับและภายใน 10 นาที และไม่เห็นหน้าประวัติการรับ-ส่งรวม</div>
+        </div>
+
+        <div class="card">
+          <h3>ปุ่มแจ้งเตือนกรณีฉุกเฉิน (ส่งสัญญาณไปฝั่งผู้รับสแตนด์บาย)</h3>
+          <label>สถานที่ / แผนกที่กดแจ้ง</label>
+          <input id="alertLocationInput" value="แผนก ER" />
+          <div class="emergency-grid">
+            <button class="btn-emerg" onclick="triggerEmergency('TRAUMA ALERT')">Trauma Alert</button>
+            <button class="btn-emerg" onclick="triggerEmergency('CODE 8')">Code 8</button>
+            <button class="btn-emerg" onclick="triggerEmergency('CODE 5')">Code 5</button>
+            <button class="btn-emerg" onclick="triggerEmergency('STEMI')">STEMI</button>
+            <button class="btn-emerg" onclick="triggerEmergency('STROKE')">Stroke</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>สร้างใบงานรับ-ส่งตัวอย่างแล็บ</h3>
+            <form onsubmit="createJob(event)">
+              <label>เลข HN (จำลอง)</label>
+              <input id="jobHn" placeholder="เช่น 6600999" required />
+              <label>ชื่อผู้ป่วย (จำลอง)</label>
+              <input id="jobPatient" placeholder="เช่น สมปอง ตัวอย่าง" required />
+              <label>แผนกต้นทาง</label>
+              <select id="jobArea">
+                <option>แผนก ER</option>
+                <option>อายุรกรรมชาย</option>
+                <option>อายุรกรรมหญิง</option>
+                <option>ศัลยกรรม</option>
+                <option>ห้องแล็บกลาง</option>
+              </select>
+              <label>ชนิดตัวอย่าง / สิ่งส่งตรวจ</label>
+              <select id="jobSpecimen">
+                <option>EDTA Blood</option>
+                <option>Clotted Blood</option>
+                <option>Citrate / Coag</option>
+                <option>Urine / Other</option>
+              </select>
+              <label>ความเร่งด่วน</label>
+              <select id="jobPriority">
+                <option>ปกติ</option>
+                <option>เร่งด่วน</option>
+              </select>
+              <button class="btn-blue" type="submit">ส่งใบงาน</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>รายการที่คีย์ไว้ (แก้ไขได้ภายใน 10 นาทีก่อนถูกรับ)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัส</th>
+                  <th>แผนก / ตัวอย่าง</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${myJobs.map(j => {
+                  const editable = canEditJob(j);
+                  return `
+                    <tr>
+                      <td><strong>${j.id}</strong><br/><span style="font-size:11px;">HN: ${j.hn}</span></td>
+                      <td>${j.area}<br/><span style="font-size:12px;">${j.specimen}</span></td>
+                      <td>
+                        <span class="badge ${j.status === "pending" ? "b-pending" : j.status === "accepted" ? "b-accepted" : "b-done"}">
+                          ${j.status}
+                        </span>
+                      </td>
+                      <td>
+                        ${editable
+                          ? `<button class="btn-warn" onclick="editJobPrompt('${j.id}')">แก้ไข</button>`
+                          : `<span style="font-size:11px; color:#4b6584;">ล็อกแก้ไข</span>`}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPorterScreen(u) {
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3>ฝั่งผู้รับงาน: ${u.name} (${u.username})</h3>
+            <button class="btn-light" onclick="logoutUser()">ออกจากระบบ</button>
+          </div>
+          <div class="demo-note">ใช้งานได้ทั้ง PC และมือถือ — กดรับงาน ปิดงาน และดูประวัติการรับ-ส่งได้</div>
+        </div>
+
+        <div class="card">
+          <h3>คิวงานและประวัติการรับ-ส่ง</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>แผนก / ตัวอย่าง</th>
+                <th>สถานะ</th>
+                <th>การทำงาน</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.jobs.map(j => `
+                <tr>
+                  <td><strong>${j.id}</strong><br/><span style="font-size:11px;">${j.priority}</span></td>
+                  <td>${j.area}<br/><span style="font-size:12px;">${j.specimen}</span></td>
+                  <td>
+                    <span class="badge ${j.status === "pending" ? "b-pending" : j.status === "accepted" ? "b-accepted" : "b-done"}">
+                      ${j.status}
+                    </span>
+                  </td>
+                  <td>
+                    ${j.status === "pending"
+                      ? `<button class="btn-blue" onclick="acceptJob('${j.id}')">รับงาน</button>`
+                      : j.status === "accepted"
+                        ? `<button class="btn-ok" onclick="completeJob('${j.id}')">ส่งสำเร็จ</button>`
+                        : `<span style="font-size:12px;">เสร็จสิ้น (${j.porter || "-"})</span>`}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAdminScreen(u) {
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3>ผู้ดูแลระบบ: ${u.username} (บัญชีเดียว)</h3>
+            <button class="btn-light" onclick="logoutUser()">ออกจากระบบ</button>
+          </div>
+          <div class="demo-note">สร้างบัญชีผู้รับงาน ระงับบัญชีโดยไม่ลบประวัติเก่า และดูประวัติรวมทั้งหมด</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>สร้างบัญชีผู้รับงาน (Porter)</h3>
+            <form onsubmit="adminAddPorter(event)">
+              <label>ชื่อผู้ใช้ผู้รับงานใหม่</label>
+              <input id="newPorterUser" placeholder="เช่น porter_03" required />
+              <label>ชื่อเจ้าหน้าที่</label>
+              <input id="newPorterName" placeholder="เช่น พี่นำส่ง 03 (จำลอง)" required />
+              <button class="btn-blue" type="submit">เพิ่มบัญชีผู้รับงาน</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>รายชื่อบัญชีทั้งหมด (ระงับได้ ไม่ลบประวัติ)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>สิทธิ์</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.users.map(item => `
+                  <tr>
+                    <td><strong>${item.username}</strong><br/><span style="font-size:11px;">${item.name}</span></td>
+                    <td>${item.role}</td>
+                    <td><span class="badge ${item.active ? "b-done" : "b-off"}">${item.active ? "ใช้งาน" : "ระงับ"}</span></td>
+                    <td>
+                      ${item.role === "admin"
+                        ? `<span style="font-size:11px;">บัญชีหลัก</span>`
+                        : `<button class="btn-light" onclick="toggleUserActive('${item.username}')">${item.active ? "ระงับ" : "เปิดใช้"}</button>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ประวัติการรับ-ส่งรวมทั้งหมด (${state.jobs.length} รายการ)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>HN / ผู้ป่วย</th>
+                <th>แผนก</th>
+                <th>ตัวอย่าง</th>
+                <th>ผู้คีย์ / ผู้รับ</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.jobs.map(j => `
+                <tr>
+                  <td>${j.id}</td>
+                  <td>${j.hn} / ${j.patient}</td>
+                  <td>${j.area}</td>
+                  <td>${j.specimen}</td>
+                  <td>${j.requester} / ${j.porter || "-"}</td>
+                  <td>${j.status}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function render() {
+      const vp = document.getElementById("viewport");
+      vp.classList.toggle("mobile-mode", state.deviceMode === "mobile");
+
+      renderAlerts();
+
+      const root = document.getElementById("appRoot");
+      if (!state.currentUser) {
+        root.innerHTML = renderAuthScreen();
+        return;
+      }
+
+      const role = state.currentUser.role;
+      if (role === "requester") root.innerHTML = renderRequesterScreen(state.currentUser);
+      else if (role === "porter") root.innerHTML = renderPorterScreen(state.currentUser);
+      else if (role === "admin") root.innerHTML = renderAdminScreen(state.currentUser);
+    }
+
+    render();
+  </script>
+</body>
+</html>
